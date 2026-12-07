@@ -13,6 +13,7 @@ const fields = {
   full_name: z.string().trim().min(1).max(160),
   role: z.string().trim().min(1).max(80),
   is_active: z.boolean(),
+  photo: z.string().startsWith('data:image/').max(200_000).nullable(),
 };
 const StaffCreate = z.object({ ...fields, is_active: fields.is_active.default(true) });
 const StaffUpdate = z.object(fields).partial();

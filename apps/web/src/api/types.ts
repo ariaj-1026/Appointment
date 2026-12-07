@@ -7,6 +7,7 @@ export interface Staff {
   full_name: string;
   role: string;
   is_active: boolean;
+  photo?: string | null;
   user_id?: number | null;
   /** Services in this member's specialty. */
   service_ids?: number[];
@@ -127,7 +128,7 @@ export interface PortalAppointment {
   reason: string | null;
   booked_via: 'employee' | 'patient';
   decision_reason: string | null;
-  staff: { id: number; full_name: string; role: string };
+  staff: { id: number; full_name: string; role: string; photo?: string | null };
   service: { id: number; name: string; duration_minutes: number };
   can_change: boolean;
   change_deadline: string | null;

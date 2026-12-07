@@ -70,7 +70,7 @@ function forPatient(a: AppointmentWithRelations, zone: string) {
     reason: d.reason,
     booked_via: d.booked_via,
     decision_reason: d.decision_reason,
-    staff: { id: a.staff.id, full_name: a.staff.full_name, role: a.staff.role },
+    staff: { id: a.staff.id, full_name: a.staff.full_name, role: a.staff.role, photo: a.staff.photo },
     service: { id: a.service.id, name: a.service.name, duration_minutes: a.service.duration_minutes },
     can_change: changeable && a.starts_at > now(),
     /** Last moment the patient can cancel/reschedule themselves (null = any time). */
@@ -137,7 +137,7 @@ export const portalRoutes: FastifyPluginAsync<{ db: DB }> = async (app, { db }) 
   /** Active staff; with ?service_id only those whose specialty covers it. */
   app.get('/staff', async (req) => {
     const q = parse(z.object({ service_id: id.optional() }), req.query);
-    const cols = { id: staff.id, full_name: staff.full_name, role: staff.role };
+    const cols = { id: staff.id, full_name: staff.full_name, role: staff.role, photo: staff.photo };
     if (!q.service_id) {
       return db.select(cols).from(staff).where(eq(staff.is_active, true)).orderBy(asc(staff.full_name));
     }

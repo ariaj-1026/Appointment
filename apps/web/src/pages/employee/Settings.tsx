@@ -89,6 +89,22 @@ function StaffPanel({ staff, services, reload }: { staff: Staff[]; services: Ser
     }
   }
 
+  /** Shrink the picked image to 96px JPEG, then save it on the staff row. */
+  async function uploadPhoto(member: Staff, file?: File) {
+    if (!file) return
+    setError(null)
+    try {
+      const img = await createImageBitmap(file)
+      const canvas = Object.assign(document.createElement('canvas'), { width: 96, height: 96 })
+      const s = Math.min(img.width, img.height)
+      canvas.getContext('2d')!.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96)
+      await api.updateStaff(member.id, { photo: canvas.toDataURL('image/jpeg', 0.8) })
+      await reload()
+    } catch (err) {
+      setError(err)
+    }
+  }
+
   async function toggle(member: Staff) {
     setError(null)
     try {
@@ -149,7 +165,17 @@ function StaffPanel({ staff, services, reload }: { staff: Staff[]; services: Ser
             )}
             {staff.map((m) => (
               <tr key={m.id}>
-                <td className="cell-strong">{m.full_name}</td>
+                <td className="cell-strong">
+                  <label title="Upload photo" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
+                    {m.photo ? (
+                      <img src={m.photo} alt="" width={36} height={36} style={{ borderRadius: '50%', objectFit: 'cover' }} />
+                    ) : (
+                      <span style={{ width: 36, height: 36, borderRadius: '50%', background: '#e5e7eb', display: 'grid', placeItems: 'center' }}>📷</span>
+                    )}
+                    <input type="file" accept="image/*" hidden onChange={(e) => uploadPhoto(m, e.target.files?.[0])} />
+                    {m.full_name}
+                  </label>
+                </td>
                 <td>{m.role}</td>
                 <td>
                   {editing === m.id ? (

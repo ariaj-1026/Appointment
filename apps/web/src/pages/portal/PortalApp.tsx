@@ -13,7 +13,17 @@ import StatusBadge from '../../components/StatusBadge';
 import { addDays, formatDate, formatDateShort, formatDateTime, formatDayLabel, formatTime, formatTimeRange, nowInput, todayInput } from '../../lib/datetime';
 
 type PublicService = Pick<Service, 'id' | 'name' | 'duration_minutes' | 'description'>;
-type PublicStaff = Pick<Staff, 'id' | 'full_name' | 'role'>;
+type PublicStaff = Pick<Staff, 'id' | 'full_name' | 'role' | 'photo'>;
+
+/** Doctor's round photo (or nothing) followed by their name. */
+function DrName({ s }: { s: { full_name: string; photo?: string | null } }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+      {s.photo && <img src={s.photo} alt="" width={28} height={28} style={{ borderRadius: '50%', objectFit: 'cover' }} />}
+      {s.full_name}
+    </span>
+  );
+}
 
 export default function PortalApp() {
   const { unread, refresh } = useUnread(true);
@@ -120,7 +130,7 @@ function MyAppointments() {
                       {formatDateShort(a.starts_at)} <span className="cell-muted">{formatTime(a.starts_at)}</span>
                     </td>
                     <td>{a.service.name}</td>
-                    <td>{a.staff.full_name}</td>
+                    <td><DrName s={a.staff} /></td>
                     <td>
                       <StatusBadge status={a.status} />
                       {a.decision_reason && a.status === 'declined' && <div className="cell-muted">{a.decision_reason}</div>}
@@ -157,7 +167,7 @@ function AppointmentCard({ a, onCancel }: { a: PortalAppointment; onCancel: () =
       <h3>{formatDate(a.starts_at)}</h3>
       <div className="cell-strong">{formatTimeRange(a.starts_at, a.ends_at)}</div>
       <div>
-        {a.service.name} · {a.staff.full_name}
+        {a.service.name} · <DrName s={a.staff} />
       </div>
       {a.reason && <div className="cell-muted">“{a.reason}”</div>}
       <div className="hint">
@@ -415,7 +425,7 @@ function BookPage() {
                     setSlot(null);
                   }}
                 >
-                  <span className="choice-title">{s.full_name}</span>
+                  <span className="choice-title"><DrName s={s} /></span>
                   <span className="choice-sub">{s.role}</span>
                 </button>
               ))}

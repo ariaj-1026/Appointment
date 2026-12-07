@@ -91,6 +91,8 @@ export const staff = pgTable('staff', {
   id: serial('id').primaryKey(),
   full_name: text('full_name').notNull(),
   role: text('role').notNull(),
+  /** Profile picture as a small data URL (resized in the browser). */
+  photo: text('photo'),
   is_active: boolean('is_active').notNull().default(true),
   /** The employee login linked to this staff member, if any. */
   user_id: integer('user_id')
